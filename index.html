@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Periapsis</title>
+<meta name="claude:search" content="A 3D space-flight game played in the browser. Fly a ship around every planet of the Solar System, descend to the ground and walk on it, explore real satellite maps of Earth, Mars and the Moon with their mountains, craters and landing sites, coast into orbit on gravity alone, and warp to nearby stars, exoplanets and a black hole. Dark cinematic look, played with mouse and keyboard or an Xbox controller. Also: space simulator, planet explorer, orbital mechanics game.">
+<meta name="description" content="Fly a starship through the Solar System, land on the real terrain of Earth, Mars and the Moon, surf gravity, and warp to real neighbouring stars.">
+  <script type="module" crossorigin src="./assets/index-DhpoZvfs.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DO6Yy6gl.css">
+</head>
+<body>
+<canvas id="gl"></canvas>
+<canvas id="hud"></canvas>
+
+<div id="ui" class="layer off">
+  <section id="sys"><h1 id="sysName"></h1><p id="sysSub"></p><nav id="dest" aria-label="Destinations"></nav></section>
+  <div id="tools"><button data-k="KeyM"><kbd class="kb">M</kbd><kbd class="gp">View</kbd>Star map</button><button data-k="KeyP"><kbd class="kb">P</kbd><kbd class="gp">↑</kbd>Places</button><button data-k="KeyG"><kbd class="kb">G</kbd><kbd class="gp">↓</kbd>Gravity</button><button data-k="KeyC"><kbd class="kb">C</kbd><kbd class="gp">RS</kbd>Camera</button><button data-k="KeyN" id="mute"><kbd class="kb">N</kbd>Sound</button><button data-k="KeyH"><kbd class="kb">H</kbd><kbd class="gp">Menu</kbd>Controls</button></div>
+  <aside id="card" class="off" aria-live="polite"></aside>
+  <div id="flight">
+    <div class="bars"><div class="bar t" id="bThr">Throttle<em></em><div><s></s></div></div><div class="bar" id="bEn">Boost<em></em><div><s></s></div></div></div>
+    <div id="spd"><div id="mode"></div><b class="num" id="spdN">0</b><span id="spdU">km/s</span><div id="alt"></div></div>
+    <div class="bars"><div class="bar t" id="bG"><span id="gName">Gravity</span><em></em><div><s></s></div></div><div class="bar" id="bSh">Shield<em></em><div><s></s></div></div></div>
+  </div>
+  <div id="foot" class="off"><b id="footN"></b><span id="footD"></span><div class="bar t" id="bJet">Suit thrusters<em></em><div><s></s></div></div></div>
+  <div id="act" class="off" role="status"></div>
+  <div id="hint" class="off"></div>
+</div>
+<div class="layer"><div id="toast" class="off" role="status"><b></b><span></span></div></div>
+<div id="arrive" class="layer off"><div><h2></h2><p></p></div></div>
+
+<div id="map" class="layer off">
+  <div class="head"><h3>Star map</h3><p>Real directions, compressed distances. <span class="kb">Drag to turn, scroll to zoom.</span><span class="gp">Left stick picks a star, right stick turns, triggers zoom.</span></p></div>
+  <button class="close pb" id="mapClose">Close</button>
+  <div class="list" id="mapList"></div>
+  <div class="panel"><h2 id="mName"></h2><div class="sub" id="mSub"></div><p id="mText"></p><div class="meta" id="mMeta"></div><button id="warpBtn" class="pa">Engage warp</button></div>
+</div>
+
+<div id="title" class="layer">
+  <h1>Periapsis</h1>
+  <p class="lead">Fly the Solar System, land on its planets and walk around, then warp to the real stars next door.</p>
+  <div class="go"><button id="begin" class="pa" disabled>Painting planets…</button><button id="titleKeys">Controls</button></div>
+  <small>Mouse and keyboard, or an Xbox controller. Sound recommended.</small>
+</div>
+
+<div id="places" class="layer off"><div>
+  <h2>Places</h2>
+  <p>Real ground, measured and photographed from orbit. Pick one to jump there in the morning light, then fly, land and walk.</p>
+  <div class="tabrow"><kbd class="gp">LB</kbd><div id="placeTabs"></div><kbd class="gp">RB</kbd></div>
+  <div id="placeList"></div>
+</div></div>
+
+<div id="help" class="layer off"><div>
+  <button class="close pb" id="helpClose">Close</button>
+  <h2>Controls</h2>
+  <div class="tabs"><button data-tab="keys">Keyboard and mouse</button><button data-tab="pad" data-first>Xbox controller</button></div>
+  <div id="helpKeys">
+  <div class="keys">
+    <div><span>Steer</span><b><kbd>Mouse</kbd><kbd>Arrows</kbd></b></div><div><span>Star map and warp</span><kbd>M</kbd></div>
+    <div><span>Throttle up, down</span><b><kbd>W</kbd><kbd>S</kbd></b></div><div><span>Next target</span><kbd>T</kbd></div>
+    <div><span>Roll</span><b><kbd>A</kbd><kbd>D</kbd></b></div><div><span>Autopilot to target</span><kbd>J</kbd></div>
+    <div><span>Boost</span><kbd>Shift</kbd></div><div><span>Show gravity field</span><kbd>G</kbd></div>
+    <div><span>Cruise drive</span><kbd>Space</kbd></div><div><span>Camera</span><kbd>C</kbd></div>
+    <div><span>Engines off, just coast</span><kbd>X</kbd></div><div><span>Look around</span><kbd>Right-drag</kbd></div>
+    <div><span>Step outside, board</span><kbd>F</kbd></div><div><span>Cinematic view, hide HUD</span><kbd>V</kbd></div><div><span>Sound</span><kbd>N</kbd></div>
+    <div><span>Places</span><kbd>P</kbd></div>
+  </div>
+  <p>Press <kbd>X</kbd> to cut the engines and follow the dotted line into orbit. Press <kbd>W</kbd> to start them again.</p>
+  <p>Point at a planet and keep going to fly down to the ground. Close the throttle to land, then press <kbd>F</kbd> to step outside. On foot, <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk, <kbd>Shift</kbd> runs and <kbd>Space</kbd> jumps. Hold <kbd>Space</kbd> in the air for the suit thrusters.</p>
+  <p class="credit">Earth: elevation from Mapzen Terrain Tiles on AWS (SRTM, GMTED2010, ETOPO1 and national surveys). Colour and city lights from NASA Blue Marble and Black Marble. Close-ups from Sentinel-2 cloudless 2016 by EOX IT Services GmbH, containing modified Copernicus Sentinel data 2016, CC BY 4.0. Mars: heights from NASA MGS MOLA and the USGS HRSC and MOLA blended model (ESA/DLR/FU Berlin, NASA, USGS), colour from the USGS Viking mosaics, recoloured. Moon: heights from NASA LRO LOLA and SLDEM2015 (LOLA and JAXA Kaguya teams), colour from the NASA CGI Moon Kit and the LROC camera (NASA, GSFC, Arizona State University).</p>
+  </div>
+  <div id="helpPad" hidden>
+    <div class="q modes"><button data-mode="fly">Flying</button><button data-mode="foot">On foot</button><span id="padState" role="status"></span></div>
+    <div id="padPic"></div>
+    <div class="sets">
+      <div class="q"><span>Up and down, flying</span><button data-set="fly" data-v="0">Normal</button><button data-set="fly" data-v="1">Reversed</button></div>
+      <div class="q"><span>Up and down, looking</span><button data-set="look" data-v="0">Normal</button><button data-set="look" data-v="1">Reversed</button></div>
+      <div class="q"><span>Vibration</span><button data-set="rumble" data-v="1">On</button><button data-set="rumble" data-v="0">Off</button></div>
+    </div>
+  </div>
+  <div class="q foot"><span>Graphics</span><button data-q="low">Light</button><button data-q="high">High</button><button data-q="ultra">Ultra</button><span>Sound</span><button data-mute="0">On</button><button data-mute="1">Off</button><button id="cineBtn">Cinematic view</button></div>
+</div></div>
+<div id="err"></div>
+</body>
+</html>
